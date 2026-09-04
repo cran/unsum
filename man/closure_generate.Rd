@@ -10,12 +10,13 @@ closure_generate(
   n,
   scale_min,
   scale_max,
+  items = 1,
+  path = NULL,
+  stop_after = NULL,
+  include = c("stats_and_horns", "stats_only", "all"),
   rounding = "up_or_down",
   threshold = 5,
-  warn_if_empty = TRUE,
-  ask_to_proceed = TRUE,
-  rounding_error_mean = NULL,
-  rounding_error_sd = NULL
+  ask_to_proceed = TRUE
 )
 }
 \arguments{
@@ -26,9 +27,31 @@ closure_generate(
 \item{n}{Numeric (length 1). Reported sample size.}
 
 \item{scale_min, scale_max}{Numeric (length 1 each). Minimal and maximal
-possible values of the measurement scale. For example, with a 1-7 Likert
-scale, use \code{scale_min = 1} and \code{scale_max = 7}. Prefer the empirical min
-and max if available: they constrain the possible values further.}
+possible values. For example, with a 1-7 Likert scale, use \code{scale_min = 1}
+and \code{scale_max = 7}. Prefer the empirical min and max if available: they
+constrain the possible values further.}
+
+\item{items}{Numeric (length 1). Number of items composing the original
+measurement scale. Default is \code{1}, which assumes a single-item scale.}
+
+\item{path}{String (length 1). Optionally, choose the directory where a new
+folder with CLOSURE results should be created. Use \code{path = "."} for your
+current working directory. See "Writing to disk" below.}
+
+\item{stop_after}{Numeric (length 1). Optionally, make CLOSURE stop searching
+after it found this many samples. Useful if the goal is just to check
+whether the inputs are consistent: e.g., with \code{stop_after = 1}, the
+function returns either one sample or none. The latter would indicate an
+inconsistency.}
+
+\item{include}{String (length 1). If results are written to disk, which parts
+of them should be included in the R output?
+\itemize{
+\item With \code{"stats_and_horns"}, the default, all parts except for the samples
+are included.
+\item \code{"stats_only"} excludes the \code{"results"} tibble, i.e., samples and horns.
+\item \code{"all"} reads the full results, including the samples and horns values.
+}}
 
 \item{rounding}{String (length 1). Rounding method assumed to have created
 \code{mean} and \code{sd}. See \href{https://lhdjung.github.io/roundwork/articles/rounding-options.html}{\emph{Rounding options}},
@@ -40,50 +63,57 @@ but also the \emph{Rounding limitations} section below. Default is
 if \code{rounding} is any of \code{"up_or_down"}, \code{"up"}, and \code{"down"}. Default is
 \code{5}.}
 
-\item{warn_if_empty}{Logical (length 1). Should a warning be shown if no
-samples are found? Default is \code{TRUE}.}
-
 \item{ask_to_proceed}{Logical (length 1). If the runtime is predicted to be
-very long, should the function prompt you to proceed or abort in an
-interactive setting? Default is \code{TRUE}.}
-
-\item{rounding_error_mean, rounding_error_sd}{Numeric (length 1 each). Option
-to manually set the rounding error around \code{mean} and \code{sd}. This is meant
-for development and might be removed in the future, so most users can
-ignore it.}
+very long in an interactive setting, should the function prompt you to
+proceed or abort? Default is \code{TRUE}.}
 }
 \value{
-Named list of four tibbles (data frames):
+\code{closure_generate()} returns a named list of tibbles (data frames):
 \itemize{
 \item \strong{\code{inputs}}: Arguments to this function.
-\item \strong{\code{metrics}}:
+\item \strong{\code{metrics_main}}:
 \itemize{
-\item \code{samples_initial}: integer. The basis for computing CLOSURE results,
-based on scale range only. See \code{\link[=closure_count_initial]{closure_count_initial()}}.
-\item \code{samples_all}: integer. Number of all samples. Equal to the number
-of rows in \code{results}.
-\item \code{values_all}: integer. Number of all individual values found. Equal to
+\item \code{samples_all}: double. Number of all samples. Equal to the number of
+rows in \code{results}.
+\item \code{values_all}: double. Number of all individual values found. Equal to
 \code{n * samples_all}.
-\item \code{horns}: double. Measure of dispersion for bounded scales; see
-\code{\link[=horns]{horns()}}.
-\item \code{horns_uniform}: double. Value \code{horns} would have if the reconstructed
-sample was uniformly distributed.
+}
+\item \strong{\code{metrics_horns}}:
+\itemize{
+\item \code{mean}: double. Average horns value of all samples. The horns index is
+a measure of dispersion for bounded scales; see \code{\link[=horns]{horns()}}.
+\item \code{uniform}: double. The value that \code{mean} would have if all samples
+were uniformly distributed; see \code{\link[=horns_uniform]{horns_uniform()}}.
+\item \code{sd}, \code{cv}, \code{mad}, \code{min}, \code{median}, \code{max}, \code{range}: double. Standard
+deviation, coefficient of variation, median absolute deviation, minimum,
+median, maximum, and range of the horns index values across all samples.
+Note that \code{mad} is not scaled using a constant, as \code{\link[stats:mad]{stats::mad()}} is
+by default.
 }
 \item \strong{\code{frequency}}:
 \itemize{
+\item \code{samples}: string. Frequencies apply to one of three subsets of
+samples: \code{"all"} for all samples, \code{"horns_min"} for those samples
+with the lowest horns index among all samples, and \code{"horns_max"} for
+those samples with the highest horns index.
 \item \code{value}: integer. Scale values derived from \code{scale_min} and
 \code{scale_max}.
-\item \code{f_average}: Count of scale values in the mean \code{results} sample.
-\item \code{f_absolute}: integer. Count of individual scale values found in the
-\code{results} samples.
+\item \code{f_count}: double. Count of scale values in the group's medoid
+sample (the actual sample closest to the group centroid by EMD).
 \item \code{f_relative}: double. Values' share of total values found.
 }
 \item \strong{\code{results}}:
 \itemize{
 \item \code{id}: integer. Runs from \code{1} to \code{samples_all}.
-\item \code{sample}: list of integer vectors. Each of these vectors has
-length \code{n}. It is a sample (or distribution) of individual scale values
-found by CLOSURE.
+\item \code{sample} (not present by default if \code{path} was specified): list of
+integer vectors. Each of these vectors has length \code{n}. It is a sample
+(or distribution) of individual scale values found by CLOSURE.
+\item \code{horns}: double. Horns index of each sample.
+}
+\item \strong{\code{directory}} (only present if \code{path} was specified):
+\itemize{
+\item \code{path}: string. Location of the folder in which the results were
+saved.
 }
 }
 }
@@ -95,24 +125,55 @@ This can take seconds, minutes, or longer, depending on the input. Wide
 variance and large \code{n} often lead to many samples, i.e., long runtimes.
 These effects interact dynamically. For example, with large \code{n}, even very
 small increases in \code{sd} can greatly increase runtime and number of values
-found.
+found. Consider specifying \code{path} in these cases; see "Writing to disk"
+below.
 
 If the inputs are inconsistent, there is no solution. The function will
 then return empty results and throw a warning.
 }
-\section{Rounding limitations}{
- The \code{rounding} and \code{threshold} arguments are
-not fully implemented. For example, CLOSURE currently treats all rounding
-bounds as inclusive, even if the \code{rounding} specification would imply
-otherwise.
+\section{Writing to disk}{
+ Specify \code{path} if the expected runtime is very
+long. (In case you have trouble choosing a path, use \code{path = "."} for
+your current working directory.) This makes sure the results are preserved
+by incrementally writing them to disk. Otherwise, you might encounter an
+out-of-memory error because \code{closure_generate()} accumulates more data
+than your computer can hold in memory.
+}
 
-Many specifications of the two arguments will not make any difference, and
-those that do will most likely lead to empty results.
+\section{More about memory}{
+ Some output columns that contain counts, such as
+\code{f_count}, are doubles instead of integers. This is because doubles are
+able to contain much larger numbers. When counting CLOSURE results, it
+is possible to exceed the limit of 32-bit integers in R, which is roughly
+two billion. For instance, this will happen with \code{values_all} in the examples
+(\code{data_high}) if \code{n} is changed to \code{120} and \code{scale_max} to \code{7}.
+}
+
+\section{Rounding limitations}{
+ The \code{rounding} and \code{threshold} arguments are not
+fully implemented. For example, CLOSURE currently treats all rounding
+bounds as inclusive, even if the \code{rounding} value would imply otherwise.
+Many specifications of the two arguments will not make any difference,
+and those that do will most likely lead to empty results.
+}
+
+\section{Printing}{
+ When printing results, you can use \code{print()} explicitly
+with the \code{show} argument to control which elements are shown. Set \code{show} to
+one of:
+\itemize{
+\item \code{"some"} (the default): show some elements, hide others. The hidden ones
+have brief descriptions.
+\item \code{"all"}: show all elements.
+\item \code{"none"}: show no elements, only their descriptions.
+}
+
+For example: \code{print(your_results, show = "all")}
 }
 
 \examples{
 # High spread often leads to many samples --
-# here, 3682.
+# here, 2492.
 data_high <- closure_generate(
   mean = "3.5",
   sd = "1.7",
@@ -127,12 +188,12 @@ data_high
 # by following up with `closure_plot_bar()`:
 closure_plot_bar(data_high)
 
-# Low spread, only 3 samples, and not all
+# Low spread, only 4 samples, and not all
 # scale values are possible.
 data_low <- closure_generate(
   mean = "2.9",
   sd = "0.5",
-  n = 70,
+  n = 25,
   scale_min = 1,
   scale_max = 5
 )

@@ -10,5 +10,9 @@ crate-type = [ 'staticlib' ]
 name = 'unsum'
 
 [dependencies]
-extendr-api = '*'
-closure-core = "1.0.0"
+closure-core = { git = "https://github.com/lhdjung/closure-core.git", branch = "frequency-details" }
+extendr-api = '0.9'
+rand = '*'
+
+[profile.release]
+lto = "fat"

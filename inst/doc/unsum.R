@@ -27,11 +27,7 @@ data
 closure_plot_ecdf(data)
 
 ## -----------------------------------------------------------------------------
-data_horns <- closure_horns_analyze(data)
-data_horns
-
-## -----------------------------------------------------------------------------
-closure_horns_histogram(data_horns)
+closure_plot_bar(data, format = "percent")
 
 ## -----------------------------------------------------------------------------
 # Using a temporary folder via `tempdir()` just for this example --
