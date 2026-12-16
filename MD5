@@ -1,7 +1,7 @@
-571d378397de44e06d0ed575da7a307f *DESCRIPTION
+b4926974318c89db0f3d824b54867097 *DESCRIPTION
 2131b1e72aca1a7f3ef11fadd5cdb0ac *LICENSE
 d03c47b65d13b1a0ce529dfdb1313d09 *NAMESPACE
-14c579254be1f75b1fd56f629b3f7298 *NEWS.md
+a262c7d7eba29ad67975ffbb2fa11471 *NEWS.md
 1c2cfeae42d0699a3d9d3125de33be22 *R/compare-sprite-closure.R
 c4e32d9e767bd3e20ccff328561cef63 *R/constants.R
 e30c37c905ebf125e66d4677a62e73aa *R/count.R
@@ -10,7 +10,7 @@ e30c37c905ebf125e66d4677a62e73aa *R/count.R
 528f4cb70c0d6e8e15036024235aebd6 *R/extendr-wrappers.R
 5cf938349fc7591a10d9bc82a2df030b *R/fn-factory.R
 4f68460a2394d75d7c033c31cd87f613 *R/fn-formals.R
-cb7a2566014a009910ec8b5f6badf7d4 *R/generate-basic.R
+51d96d9d74c3050f00edb98f6f6ada6e *R/generate-basic.R
 9ac10a4431fa7fc85e4bb47759de6b57 *R/generate.R
 3d1b8ee23cbce7faa2a8d168dabe3db2 *R/horns-corrected.R
 836d3eee93e3dca58bb5562c4176e663 *R/horns-plot-for-export.R
@@ -37,7 +37,7 @@ cb610d41cfad08d4e102bc1a3fe87a57 *configure
 1e6006521754e3a739cf9e515c11a90f *configure.win
 3bef371dd6cba2c35c78e952771b3ccf *inst/doc/unsum.R
 9d32839ec9da2325eb8ae0f39124d6e1 *inst/doc/unsum.Rmd
-370b88539f307e49d427cc4fbfc1669a *inst/doc/unsum.html
+79550a1888045b2e807288c3e668fc2c *inst/doc/unsum.html
 221b1599276c750a855ba721208ede16 *man/closure_count_all.Rd
 3b15f4d68d1e74a5fe123801a89a78a5 *man/closure_gauge_complexity.Rd
 1b999a2bc7b1104feb8c584026e0a40d *man/closure_generate.Rd
@@ -52,7 +52,7 @@ b106aabf2b82278f0a4619f4c0ccdad5 *man/demo-plot.Rd
 72674d82a00781a7c1dd712906e91697 *man/sprite_generate.Rd
 2a65fade40bb29f96cab15ddaf62782a *man/sprite_plot_bar.Rd
 f1c2c5961311d4d5895f1479e1bc5c33 *man/sprite_write.Rd
-db81bf1f37d9375dfd41080bb78bca0a *src/Makevars.in
+869aea397dbb013a282008ebfd8dc554 *src/Makevars.in
 27957123fba16c05c53a66e68b0f3482 *src/Makevars.ucrt
 6cc24e8488d8eb909753a6fd4a64ea70 *src/Makevars.win.in
 5517d6614237f2887ac69163b05aa019 *src/entrypoint.c
@@ -65,7 +65,7 @@ b620b32648da3f151dd91ea86e98a9e9 *src/rust/src/lib.rs
 5be27e2066256f7c99cb345eb1322845 *tests/testthat.R
 65fabd24894982aae147d206ac3fcf82 *tests/testthat/helper.R
 908f9d3f6f7a3694942a9fc416acf87c *tests/testthat/test-frequency-dist.R
-b3a01aab95937ea217c8d219d90198d4 *tests/testthat/test-generate.R
+83fb73f26c8f861cc8b06142c9a10865 *tests/testthat/test-generate.R
 13f75e57d1d22b700cd16efd5282740d *tests/testthat/test-horns.R
 4bf959f888f2679acd611b728cb210fb *tests/testthat/test-performance.R
 f6205c1c4d136a9d6a65bda7429ee687 *tests/testthat/test-read-write.R
